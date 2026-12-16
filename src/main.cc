@@ -1,6 +1,7 @@
 // ColorPicker.xapp — HSV color picker with hex/RGB clipboard copy and 8-color history
 // Built with xkit SDK; communicates with com.freebsdx.Clipboard via XBus.
 
+#include <xkit/app_settings.h>
 #include <xkit/application.h>
 #include <xkit/widget.h>
 #include <xkit/xbus_client.h>
@@ -12,6 +13,7 @@
 #include <string>
 #include <vector>
 #include <array>
+#include <charconv>
 
 using namespace fbx::xkit;
 using namespace fbx::xrender;
@@ -241,6 +243,36 @@ int main(int /*argc*/, char* /*argv*/[]) {
                 cp_v_lbl->setText(vbuf);
             };
 
+            // ── The colours copied last, the newest first; kept for next time ─
+            auto remember = [=](float r, float g, float b) {
+                std::array<float, 3> entry{r, g, b};
+                cp_recent->erase(
+                    std::remove_if(cp_recent->begin(), cp_recent->end(),
+                        [&entry](const std::array<float, 3>& e) {
+                            return std::fabs(e[0] - entry[0]) < 0.005f &&
+                                   std::fabs(e[1] - entry[1]) < 0.005f &&
+                                   std::fabs(e[2] - entry[2]) < 0.005f;
+                        }),
+                    cp_recent->end());
+                cp_recent->insert(cp_recent->begin(), entry);
+                if (cp_recent->size() > 8) cp_recent->resize(8);
+                rebuild_recent();
+                std::string kept;
+                for (const auto& c : *cp_recent) kept += toHex(c[0], c[1], c[2]);
+                AppSettings::save("recent", kept);
+            };
+            AppSettings::load("recent", [=](const std::string& kept) {   // "#33AADA#FF0000…"
+                if (!cp_recent->empty()) return;
+                for (size_t at = 0; at + 7 <= kept.size() && kept[at] == '#' && cp_recent->size() < 8; at += 7) {
+                    uint32_t rgb = 0;
+                    const char* from = kept.data() + at + 1;
+                    if (std::from_chars(from, from + 6, rgb, 16).ptr != from + 6) break;
+                    cp_recent->push_back({static_cast<float>(rgb >> 16) / 255.0f, static_cast<float>((rgb >> 8) & 255) / 255.0f,
+                                          static_cast<float>(rgb & 255) / 255.0f});
+                }
+                rebuild_recent();
+            });
+
             // Initial render
             (*update_cp)();
 
@@ -250,18 +282,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
                 hsv_to_rgb(*cp_h, *cp_s, *cp_v, r, g, b);
                 writeClipboard(toHex(r, g, b));
 
-                std::array<float, 3> entry{r, g, b};
-                cp_recent->erase(
-                    std::remove_if(cp_recent->begin(), cp_recent->end(),
-                        [&entry](const std::array<float, 3>& e) {
-                            return std::fabs(e[0] - entry[0]) < 0.005f &&
-                                   std::fabs(e[1] - entry[1]) < 0.005f &&
-                                   std::fabs(e[2] - entry[2]) < 0.005f;
-                        }),
-                    cp_recent->end());
-                cp_recent->insert(cp_recent->begin(), entry);
-                if (cp_recent->size() > 8) cp_recent->resize(8);
-                rebuild_recent();
+                remember(r, g, b);
             };
 
             // ── Copy RGB ─────────────────────────────────────────────────────
@@ -270,18 +291,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
                 hsv_to_rgb(*cp_h, *cp_s, *cp_v, r, g, b);
                 writeClipboard(toRgb(r, g, b));
 
-                std::array<float, 3> entry{r, g, b};
-                cp_recent->erase(
-                    std::remove_if(cp_recent->begin(), cp_recent->end(),
-                        [&entry](const std::array<float, 3>& e) {
-                            return std::fabs(e[0] - entry[0]) < 0.005f &&
-                                   std::fabs(e[1] - entry[1]) < 0.005f &&
-                                   std::fabs(e[2] - entry[2]) < 0.005f;
-                        }),
-                    cp_recent->end());
-                cp_recent->insert(cp_recent->begin(), entry);
-                if (cp_recent->size() > 8) cp_recent->resize(8);
-                rebuild_recent();
+                remember(r, g, b);
             };
         });
 }
