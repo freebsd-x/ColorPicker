@@ -68,7 +68,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
 
     // ── Swatch & labels ───────────────────────────────────────────────────────
     auto cp_swatch = std::make_shared<FlexRow>();
-    cp_swatch->setFixedSize(286, 64);
+    cp_swatch->setFixedSize(0, 64);
     cp_swatch->setBackgroundColor(Color{0.2f, 0.67f, 0.85f, 1.0f});
     cp_swatch->setMainAxisAlignment(MainAxisAlignment::Center);
     cp_swatch->setCrossAxisAlignment(CrossAxisAlignment::Center);
@@ -115,9 +115,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
             if (*update_cp) (*update_cp)();
         });
 
-    cp_h_slider->setFixedSize(200.0f, 0.0f);
-    cp_s_slider->setFixedSize(200.0f, 0.0f);
-    cp_v_slider->setFixedSize(200.0f, 0.0f);
+    for (auto& s : {cp_h_slider, cp_s_slider, cp_v_slider}) s->setFlexGrow(1.0f);
 
     // ── Recent color swatches row ─────────────────────────────────────────────
     auto cp_recent_row = std::make_shared<FlexRow>();
@@ -153,7 +151,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
 
     // ── Swatch labels column ──────────────────────────────────────────────────
     auto swatch_label_col = std::make_shared<FlexColumn>();
-    swatch_label_col->setMainAxisAlignment(MainAxisAlignment::Center);
+    swatch_label_col->setCrossAxisAlignment(CrossAxisAlignment::Center);
     swatch_label_col->setGap(4.0f);
     swatch_label_col->addChild(cp_hex_lbl);
     swatch_label_col->addChild(cp_rgb_lbl);
@@ -174,6 +172,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     auto panel = std::make_shared<FlexColumn>();
     panel->setPadding(17.0f);
     panel->setGap(14.0f);
+    panel->setCrossAxisAlignment(CrossAxisAlignment::Stretch);
     panel->addChild(cp_swatch);
     panel->addChild(mk_slider_row(cp_h_lbl, cp_h_slider));
     panel->addChild(mk_slider_row(cp_s_lbl, cp_s_slider));
