@@ -219,6 +219,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
                             cp_v_slider->setValue(v);
                             if (*update_cp) (*update_cp)();
                         });
+                    sw->setAccessibilityLabel(toHex(col[0], col[1], col[2]));
                     cp_recent_row->addChild(sw);
                 }
             };
