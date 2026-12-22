@@ -75,12 +75,12 @@ int main(int /*argc*/, char* /*argv*/[]) {
     cp_swatch->setMainAxisAlignment(MainAxisAlignment::Center);
     cp_swatch->setCrossAxisAlignment(CrossAxisAlignment::Center);
 
-    auto cp_hex_lbl = std::make_shared<TextWidget>("#33AADA", 18.0f);
+    auto cp_hex_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("#33AADA"), 18.0f);
     cp_hex_lbl->setFontWeight(600);
     // No colour of its own: xkit picks white or black, whichever reads on the
     // swatch behind it (white was unreadable on light colours).
 
-    auto cp_rgb_lbl = std::make_shared<TextWidget>("rgb(51, 170, 218)", 11.0f);
+    auto cp_rgb_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("rgb(51, 170, 218)"), 11.0f);
 
     // ── Slider labels ─────────────────────────────────────────────────────────
     auto cp_h_lbl = std::make_shared<TextWidget>("H: 200°", 11.0f);
@@ -129,13 +129,13 @@ int main(int /*argc*/, char* /*argv*/[]) {
     auto on_copy_rgb = std::make_shared<std::function<void()>>();
 
     auto cp_copy_hex_btn = std::make_shared<ButtonWidget>(
-        std::make_shared<TextWidget>("Copy Hex", 12.0f),
+        std::make_shared<TextWidget>(fbx::xkit::tr("Copy Hex"), 12.0f),
         [on_copy_hex]() { if (*on_copy_hex) (*on_copy_hex)(); });
     cp_copy_hex_btn->setPadding(8.0f);
     cp_copy_hex_btn->setBackgroundColor(Color{0.20f, 0.22f, 0.32f, 1.0f});
 
     auto cp_copy_rgb_btn = std::make_shared<ButtonWidget>(
-        std::make_shared<TextWidget>("Copy RGB", 12.0f),
+        std::make_shared<TextWidget>(fbx::xkit::tr("Copy RGB"), 12.0f),
         [on_copy_rgb]() { if (*on_copy_rgb) (*on_copy_rgb)(); });
     cp_copy_rgb_btn->setPadding(8.0f);
     cp_copy_rgb_btn->setBackgroundColor(Color{0.20f, 0.22f, 0.32f, 1.0f});
@@ -167,7 +167,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     btn_row->addChild(cp_copy_rgb_btn);
 
     // ── Recent label ─────────────────────────────────────────────────────────
-    auto recent_lbl = std::make_shared<TextWidget>("Recent", 11.0f);
+    auto recent_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("Recent"), 11.0f);
     recent_lbl->setColor(Color{0.60f, 0.62f, 0.70f, 1.0f});
 
     // ── Main panel ────────────────────────────────────────────────────────────
@@ -189,7 +189,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     return XApplication::Run(root, "/tmp/freebsdx.sock", false, false,
         [=](XBusClient& xbus) {
             g_xbus = &xbus;
-            XApplication::setTitle("ColorPicker");
+            XApplication::setTitle(fbx::xkit::tr("Color Picker"));
 
             // ── Rebuild recent swatches ───────────────────────────────────────
             auto rebuild_recent = [=]() {
