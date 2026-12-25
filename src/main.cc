@@ -71,29 +71,30 @@ int main(int /*argc*/, char* /*argv*/[]) {
     // ── Swatch & labels ───────────────────────────────────────────────────────
     auto cp_swatch = std::make_shared<FlexRow>();
     cp_swatch->setFixedSize(0, 64);
-    cp_swatch->setBackgroundColor(Color{0.2f, 0.67f, 0.85f, 1.0f});
+    cp_swatch->setBackgroundColor(Color{0.2f, 0.67f, 0.85f, 1.0f});   // (the colour picked: its own)
+    cp_swatch->setBorderRadius(radius::card);
     cp_swatch->setMainAxisAlignment(MainAxisAlignment::Center);
     cp_swatch->setCrossAxisAlignment(CrossAxisAlignment::Center);
 
-    auto cp_hex_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("#33AADA"), 18.0f);
+    auto cp_hex_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("#33AADA"), textSize(TextRole::Title));
     cp_hex_lbl->setFontWeight(600);
     // No colour of its own: xkit picks white or black, whichever reads on the
     // swatch behind it (white was unreadable on light colours).
 
-    auto cp_rgb_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("rgb(51, 170, 218)"), 11.0f);
+    auto cp_rgb_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("rgb(51, 170, 218)"), textSize(TextRole::Caption));
 
     // ── Slider labels ─────────────────────────────────────────────────────────
-    auto cp_h_lbl = std::make_shared<TextWidget>("H: 200°", 11.0f);
+    auto cp_h_lbl = std::make_shared<TextWidget>("H: 200°", textSize(TextRole::Caption));
     cp_h_lbl->setFixedSize(60.0f, 0.0f);
-    cp_h_lbl->setColor(Color{0.75f, 0.75f, 0.80f, 1.0f});
+    cp_h_lbl->setColor(ThemeRole::TextSecondary);
 
-    auto cp_s_lbl = std::make_shared<TextWidget>("S: 70%", 11.0f);
+    auto cp_s_lbl = std::make_shared<TextWidget>("S: 70%", textSize(TextRole::Caption));
     cp_s_lbl->setFixedSize(60.0f, 0.0f);
-    cp_s_lbl->setColor(Color{0.75f, 0.75f, 0.80f, 1.0f});
+    cp_s_lbl->setColor(ThemeRole::TextSecondary);
 
-    auto cp_v_lbl = std::make_shared<TextWidget>("V: 85%", 11.0f);
+    auto cp_v_lbl = std::make_shared<TextWidget>("V: 85%", textSize(TextRole::Caption));
     cp_v_lbl->setFixedSize(60.0f, 0.0f);
-    cp_v_lbl->setColor(Color{0.75f, 0.75f, 0.80f, 1.0f});
+    cp_v_lbl->setColor(ThemeRole::TextSecondary);
 
     // ── Sliders ───────────────────────────────────────────────────────────────
     auto cp_h_slider = std::make_shared<SliderWidget>(
@@ -129,16 +130,18 @@ int main(int /*argc*/, char* /*argv*/[]) {
     auto on_copy_rgb = std::make_shared<std::function<void()>>();
 
     auto cp_copy_hex_btn = std::make_shared<ButtonWidget>(
-        std::make_shared<TextWidget>(fbx::xkit::tr("Copy Hex"), 12.0f),
+        std::make_shared<TextWidget>(fbx::xkit::tr("Copy Hex"), textSize(TextRole::Body)),
         [on_copy_hex]() { if (*on_copy_hex) (*on_copy_hex)(); });
     cp_copy_hex_btn->setPadding(8.0f);
-    cp_copy_hex_btn->setBackgroundColor(Color{0.20f, 0.22f, 0.32f, 1.0f});
+    cp_copy_hex_btn->setBackgroundColor(ThemeRole::SurfaceRaised);
+    cp_copy_hex_btn->setBorderRadius(radius::control);
 
     auto cp_copy_rgb_btn = std::make_shared<ButtonWidget>(
-        std::make_shared<TextWidget>(fbx::xkit::tr("Copy RGB"), 12.0f),
+        std::make_shared<TextWidget>(fbx::xkit::tr("Copy RGB"), textSize(TextRole::Body)),
         [on_copy_rgb]() { if (*on_copy_rgb) (*on_copy_rgb)(); });
     cp_copy_rgb_btn->setPadding(8.0f);
-    cp_copy_rgb_btn->setBackgroundColor(Color{0.20f, 0.22f, 0.32f, 1.0f});
+    cp_copy_rgb_btn->setBackgroundColor(ThemeRole::SurfaceRaised);
+    cp_copy_rgb_btn->setBorderRadius(radius::control);
 
     // ── Helper: build a single slider row ────────────────────────────────────
     auto mk_slider_row = [](std::shared_ptr<TextWidget> lbl,
@@ -167,8 +170,8 @@ int main(int /*argc*/, char* /*argv*/[]) {
     btn_row->addChild(cp_copy_rgb_btn);
 
     // ── Recent label ─────────────────────────────────────────────────────────
-    auto recent_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("Recent"), 11.0f);
-    recent_lbl->setColor(Color{0.60f, 0.62f, 0.70f, 1.0f});
+    auto recent_lbl = std::make_shared<TextWidget>(fbx::xkit::tr("Recent"), textSize(TextRole::Caption));
+    recent_lbl->setColor(ThemeRole::TextSecondary);
 
     // ── Main panel ────────────────────────────────────────────────────────────
     auto panel = std::make_shared<FlexColumn>();
@@ -184,7 +187,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     panel->addChild(cp_recent_row);
 
     auto root = std::make_shared<ContainerWidget>(panel);
-    root->setBackgroundColor(Color{0.12f, 0.13f, 0.19f, 1.0f});
+    root->setBackgroundColor(ThemeRole::Background);
 
     return XApplication::Run(root, "/tmp/freebsdx.sock", false, false,
         [=](XBusClient& xbus) {
